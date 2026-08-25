@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kata Nama – สมุดผจญภัยคำนามมลายู</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@600;700;800&family=Mitr:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #E8F3FA;
+    --bg2: #DCEAF6;
+    --paper: #FFFCF4;
+    --coral: #FF6B5B;
+    --coral-dark:#E3503F;
+    --coral-light: #FFE4E0;
+    --teal: #128276;
+    --teal-dark:#0B5F56;
+    --teal-light: #DCF2EE;
+    --gold: #F5B942;
+    --gold-dark:#D89A1D;
+    --gold-light: #FFF3D6;
+    --ink: #33265A;
+    --ink-soft:#5B4C82;
+    --ok:#2E9E5B;
+    --bad:#E24C4C;
+    --radius: 22px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 12% 8%, #FFFFFF 0, transparent 40%),
+      radial-gradient(circle at 90% 92%, #FFFFFF 0, transparent 35%),
+      linear-gradient(160deg, var(--bg) 0%, var(--bg2) 100%);
+    min-height:100vh;
+    font-family:'Mitr', sans-serif;
+    color: var(--ink);
+    display:flex;
+    justify-content:center;
+    padding: 18px 10px 28px;
+  }
+  .app{ width:100%; max-width:480px; }
+
+  /* dotted batik-ish backdrop pattern */
+  .app::before{
+    content:"";
+  }
+
+  .progress-track{
+    height:8px; border-radius:8px; background:rgba(51,38,90,0.08);
+    overflow:hidden; margin-bottom:14px;
+  }
+  .progress-fill{
+    height:100%; width:16.6%; border-radius:8px;
+    background: linear-gradient(90deg, var(--coral), var(--gold));
+    transition: width .4s ease;
+  }
+
+  .book{
+    position:relative;
+    background: var(--paper);
+    border-radius: var(--radius);
+    box-shadow: 0 18px 40px -12px rgba(51,38,90,0.28), 0 2px 0 rgba(255,255,255,0.6) inset;
+    border: 2px solid rgba(51,38,90,0.06);
+    min-height: 560px;
+    overflow:hidden;
+  }
+  .book::after{ /* spiral-notebook edge */
+    content:"";
+    position:absolute; left:0; top:0; bottom:0; width:14px;
+    background: repeating-linear-gradient(180deg, transparent 0 10px, rgba(51,38,90,0.10) 10px 14px);
+  }
+
+  .page{
+    display:none;
+    flex-direction:column;
+    padding: 26px 22px 22px 30px;
+    min-height:560px;
+    animation: fadeIn .35s ease;
+  }
+  .page.active{ display:flex; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  .stamp{
+    position:absolute; top:16px; right:16px;
+    width:38px; height:38px; border-radius:50%;
+    background: var(--ink);
+    color:#fff; font-family:'Kanit'; font-weight:700; font-size:13px;
+    display:flex; align-items:center; justify-content:center;
+    border:2px dashed rgba(255,255,255,0.6);
+  }
+
+  h1,h2,h3{ font-family:'Kanit', sans-serif; margin:0 0 6px; color:var(--ink); }
+  p{ line-height:1.65; margin:0 0 10px; font-size:15px;}
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:6px;
+    font-family:'Kanit'; font-weight:600; font-size:12.5px;
+    color: var(--teal-dark); background: var(--teal-light);
+    padding:5px 12px; border-radius:999px; margin-bottom:10px; width:fit-content;
+  }
+
+  /* ---------- COVER ---------- */
+  .cover{ align-items:center; text-align:center; justify-content:center; gap:6px; padding-left:22px;}
+  .cover .badge-row{ display:flex; gap:8px; margin-bottom:14px; }
+  .cover .badge-row span{
+    background: var(--gold-light); color:var(--gold-dark); font-family:'Kanit'; font-weight:600;
+    font-size:11.5px; padding:4px 10px; border-radius:999px; border:1px solid rgba(216,154,29,0.3);
+  }
+  .cover h1{ font-size:40px; color:var(--coral); letter-spacing:0.5px; }
+  .cover .sub-th{ font-size:22px; font-weight:600; color:var(--ink); margin-bottom:4px;}
+  .cover .tagline{ color:var(--ink-soft); font-size:14.5px; margin-bottom:18px;}
+  .mascot{ width:150px; height:150px; margin: 6px 0 16px; }
+  .start-btn{
+    font-family:'Kanit'; font-weight:700; font-size:16px; color:#fff;
+    background: linear-gradient(135deg, var(--coral), #FF8A6E);
+    border:none; padding:14px 34px; border-radius:999px; cursor:pointer;
+    box-shadow: 0 10px 20px -6px rgba(255,107,91,0.55);
+  }
+  .start-btn:active{ transform: translateY(1px); }
+  .cover .class-tag{
+    margin-top:20px; font-family:'Kanit'; font-size:12.5px; color:var(--ink-soft);
+    border-top:1px dashed rgba(51,38,90,0.2); padding-top:12px; width:100%;
+  }
+
+  /* ---------- TOC ---------- */
+  .toc-list{ display:flex; flex-direction:column; gap:10px; margin-top:12px;}
+  .toc-item{
+    display:flex; align-items:center; gap:12px;
+    background: var(--teal-light); border-radius:16px; padding:12px 14px;
+    cursor:pointer; border:1px solid transparent; transition:.15s;
+  }
+  .toc-item:active{ border-color: var(--teal); }
+  .toc-item .icon{ font-size:22px; width:34px; text-align:center; }
+  .toc-item .txt b{ display:block; font-family:'Kanit'; font-size:14.5px; color:var(--ink);}
+  .toc-item .txt span{ font-size:12.5px; color:var(--ink-soft); }
+  .toc-item .go{ margin-left:auto; color:var(--teal-dark); font-size:18px; }
+
+  /* ---------- CONTENT ---------- */
+  .def-box{
+    background: var(--gold-light); border:1.5px solid var(--gold); border-radius:16px;
+    padding:14px 16px; margin-bottom:16px;
+  }
+  .def-box b{ color:var(--gold-dark); font-family:'Kanit'; }
+  .grid2{ display:flex; flex-direction:column; gap:12px; }
+  .card{
+    border-radius:18px; padding:14px 16px; border:1.5px solid transparent;
+  }
+  .card.am{ background: var(--teal-light); border-color:rgba(18,130,118,0.25);}
+  .card.khas{ background: var(--coral-light); border-color:rgba(255,107,91,0.3);}
+  .card h3{ font-size:16px; display:flex; align-items:center; gap:6px; }
+  .card.am h3{ color:var(--teal-dark); }
+  .card.khas h3{ color:var(--coral-dark); }
+  .card p.hint{ font-size:12.5px; color:var(--ink-soft); margin-bottom:8px;}
+  .chip-row{ display:flex; flex-wrap:wrap; gap:6px; }
+  .chip{
+    font-family:'Kanit'; font-size:12.5px; font-weight:600;
+    background:#fff; padding:5px 10px; border-radius:999px;
+  }
+  .card.am .chip{ color:var(--teal-dark); }
+  .card.khas .chip{ color:var(--coral-dark); }
+
+  .ex-box{
+    margin-top:14px; background:#fff; border-radius:16px; padding:12px 14px;
+    border:1px dashed rgba(51,38,90,0.25);
+  }
+  .ex-box .ex{ font-family:'Kanit'; font-weight:600; font-size:14px; color:var(--ink); }
+  .ex-box .ex-th{ font-size:12.5px; color:var(--ink-soft); margin-bottom:8px;}
+  .ex-box .ex:not(:first-of-type){ margin-top:4px; }
+
+  .speech{
+    margin-top:16px; display:flex; gap:10px; align-items:flex-start;
+    background: var(--paper); border:2px solid var(--gold); border-radius:16px; padding:10px 12px;
+  }
+  .speech .cat-mini{ width:38px; height:38px; flex-shrink:0; }
+  .speech p{ margin:0; font-size:13px; color:var(--ink); }
+
+  .pron-table{ width:100%; border-collapse:collapse; margin-top:6px; font-size:13.5px;}
+  .pron-table th{
+    font-family:'Kanit'; background:var(--teal); color:#fff; padding:8px 8px; text-align:left;
+    font-size:12.5px;
+  }
+  .pron-table th:first-child{ border-radius:10px 0 0 10px;}
+  .pron-table th:last-child{ border-radius:0 10px 10px 0;}
+  .pron-table td{ padding:8px 8px; border-bottom:1px solid rgba(51,38,90,0.08);}
+  .pron-table tr:nth-child(even) td{ background: rgba(18,130,118,0.05); }
+  .pron-word{ font-family:'Kanit'; font-weight:600; color:var(--teal-dark); }
+
+  .kami-kita{ display:flex; gap:10px; margin-top:14px; }
+  .kk-box{ flex:1; border-radius:16px; padding:10px 12px; font-size:12.5px; }
+  .kk-box.kami{ background:var(--coral-light); }
+  .kk-box.kita{ background:var(--teal-light); }
+  .kk-box b{ font-family:'Kanit'; display:block; margin-bottom:3px; font-size:14px;}
+  .kk-box.kami b{ color:var(--coral-dark);}
+  .kk-box.kita b{ color:var(--teal-dark);}
+
+  /* ---------- ACTIVITIES ---------- */
+  .instructions{
+    background: var(--teal-light); border-radius:16px; padding:12px 14px; margin-bottom:14px;
+    font-size:13.5px; color:var(--teal-dark);
+  }
+  .score-pill{
+    font-family:'Kanit'; font-weight:700; font-size:13px; color:#fff;
+    background: var(--ink); padding:6px 14px; border-radius:999px;
+    display:inline-flex; align-items:center; gap:6px; margin-bottom:14px; width:fit-content;
+  }
+  .word-item{
+    background:#fff; border-radius:16px; padding:12px 14px; margin-bottom:10px;
+    border:1.5px solid rgba(51,38,90,0.08);
+  }
+  .word-item .w-top{ display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;}
+  .word-item .w-word{ font-family:'Kanit'; font-weight:700; font-size:17px; color:var(--ink); }
+  .word-item .w-th{ font-size:12px; color:var(--ink-soft); }
+  .opt-row{ display:flex; gap:8px; }
+  .opt-btn{
+    flex:1; font-family:'Kanit'; font-weight:600; font-size:13px;
+    border:1.5px solid rgba(51,38,90,0.18); background:#fff; color:var(--ink);
+    padding:9px 6px; border-radius:12px; cursor:pointer; transition:.15s;
+  }
+  .opt-btn:active{ transform: scale(0.97); }
+  .opt-btn.correct{ background: var(--ok); border-color:var(--ok); color:#fff; }
+  .opt-btn.incorrect{ background: var(--bad); border-color:var(--bad); color:#fff; animation: shake .3s; }
+  .opt-btn.reveal-correct{ background: var(--teal-light); border-color:var(--teal); color:var(--teal-dark); }
+  @keyframes shake{ 0%,100%{transform:translateX(0);} 25%{transform:translateX(-4px);} 75%{transform:translateX(4px);} }
+  .feedback-line{ font-size:12px; margin-top:7px; font-family:'Mitr'; font-weight:500; min-height:14px; }
+  .feedback-line.ok{ color:var(--ok); }
+  .feedback-line.bad{ color:var(--bad); }
+
+  .sentence-item{
+    background:#fff; border-radius:16px; padding:12px 14px; margin-bottom:12px;
+    border:1.5px solid rgba(51,38,90,0.08);
+  }
+  .sentence-item .s-my{ font-family:'Kanit'; font-weight:600; font-size:15px; color:var(--ink);}
+  .sentence-item .s-my .blank{ display:inline-block; min-width:44px; border-bottom:2px dotted var(--coral); color:var(--coral-dark); text-align:center;}
+  .sentence-item .s-th{ font-size:12px; color:var(--ink-soft); margin-bottom:9px;}
+  .opt-grid{ display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+
+  .reveal-btn{
+    font-family:'Kanit'; font-weight:600; font-size:13.5px;
+    background:#fff; color:var(--ink); border:1.5px dashed var(--ink-soft);
+    padding:10px; border-radius:12px; width:100%; cursor:pointer; margin-top:4px;
+  }
+  .celebrate{
+    display:none; margin-top:12px; text-align:center; background:var(--gold-light);
+    border-radius:14px; padding:10px; font-family:'Kanit'; font-weight:600; color:var(--gold-dark); font-size:13.5px;
+  }
+  .celebrate.show{ display:block; }
+
+  /* ---------- NAV ---------- */
+  .nav-bar{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-top:14px; gap:8px;
+  }
+  .nav-btn{
+    font-family:'Kanit'; font-weight:600; font-size:13.5px;
+    background:#fff; color:var(--ink); border:1.5px solid rgba(51,38,90,0.15);
+    padding:10px 16px; border-radius:999px; cursor:pointer; min-height:44px;
+  }
+  .nav-btn:disabled{ opacity:0.35; cursor:default; }
+  .dots{ display:flex; gap:6px; }
+  .dot{ width:8px; height:8px; border-radius:50%; background:rgba(51,38,90,0.2); transition:.2s; }
+  .dot.active{ background: var(--coral); width:20px; border-radius:5px; }
+
+  @media (max-width:380px){
+    .page{ padding:22px 16px 18px 22px; }
+    .cover h1{ font-size:32px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="book">
+
+    <!-- PAGE 1 : COVER -->
+    <section class="page active" id="page-1">
+      <div class="stamp">1</div>
+      <div class="cover">
+        <div class="badge-row"><span>✏️ ป.5</span><span>🌏 ภาษามลายู</span><span>😺 สนุกได้เรียนรู้</span></div>
+        <svg class="mascot" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="60" cy="102" rx="30" ry="8" fill="#33265A" opacity="0.08"/>
+          <path d="M35 40 L45 15 L58 38 Z" fill="#F5B942"/>
+          <path d="M85 40 L75 15 L62 38 Z" fill="#F5B942"/>
+          <path d="M39 42 L46 24 L54 40 Z" fill="#FFE4E0"/>
+          <path d="M81 42 L74 24 L66 40 Z" fill="#FFE4E0"/>
+          <circle cx="60" cy="66" r="38" fill="#F5B942"/>
+          <circle cx="42" cy="60" r="4" fill="#33265A"/>
+          <circle cx="78" cy="60" r="4" fill="#33265A"/>
+          <path d="M52 76 Q60 84 68 76" stroke="#33265A" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <circle cx="30" cy="72" r="4" fill="#FF8A6E" opacity="0.6"/>
+          <circle cx="90" cy="72" r="4" fill="#FF8A6E" opacity="0.6"/>
+          <path d="M25 66 L10 62 M25 70 L8 70 M25 74 L10 78" stroke="#33265A" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M95 66 L110 62 M95 70 L112 70 M95 74 L110 78" stroke="#33265A" stroke-width="1.6" stroke-linecap="round"/>
+          <circle cx="45" cy="50" r="2" fill="#E3503F" opacity="0.5"/>
+          <circle cx="75" cy="52" r="2" fill="#E3503F" opacity="0.5"/>
+          <circle cx="60" cy="46" r="2" fill="#E3503F" opacity="0.5"/>
+        </svg>
+        <div class="sub-th">สมุดผจญภัยคำนามมลายู</div>
+        <h1>Kata Nama</h1>
+        <div class="tagline">ตามน้องกูจิงไปรู้จักคำนามภาษามลายูกันเถอะ! 🐾</div>
+        <button class="start-btn" onclick="showPage(2)">เริ่มผจญภัย 🚀</button>
+        <div class="class-tag">จัดทำสำหรับนักเรียนชั้นประถมศึกษาปีที่ 5</div>
+      </div>
+    </section>
+
+    <!-- PAGE 2 : TOC -->
+    <section class="page" id="page-2">
+      <div class="stamp">2</div>
+      <span class="eyebrow">🗺️ แผนที่การเดินทาง</span>
+      <h2>สารบัญ</h2>
+      <p style="color:var(--ink-soft); font-size:13px;">แตะหัวข้อเพื่อไปยังหน้านั้นได้เลย</p>
+      <div class="toc-list">
+        <div class="toc-item" onclick="showPage(3)">
+          <div class="icon">📖</div>
+          <div class="txt"><b>คำนามทั่วไป &amp; คำนามเฉพาะ</b><span>Kata Nama Am · Kata Nama Khas</span></div>
+          <div class="go">›</div>
+        </div>
+        <div class="toc-item" onclick="showPage(4)">
+          <div class="icon">🗣️</div>
+          <div class="txt"><b>คำสรรพนามมลายู</b><span>Kata Ganti Nama</span></div>
+          <div class="go">›</div>
+        </div>
+        <div class="toc-item" onclick="showPage(5)">
+          <div class="icon">🎯</div>
+          <div class="txt"><b>กิจกรรมที่ 1</b><span>แยกคำนามให้ถูกประเภท</span></div>
+          <div class="go">›</div>
+        </div>
+        <div class="toc-item" onclick="showPage(6)">
+          <div class="icon">✏️</div>
+          <div class="txt"><b>กิจกรรมที่ 2</b><span>เติมคำสรรพนามให้ถูกต้อง</span></div>
+          <div class="go">›</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 3 : CONTENT 1 -->
+    <section class="page" id="page-3">
+      <div class="stamp">3</div>
+      <span class="eyebrow">📖 ตอนที่ 1</span>
+      <h2>คำนามคืออะไร?</h2>
+      <div class="def-box">
+        <p style="margin:0;"><b>Kata Nama (คำนาม)</b> คือคำที่ใช้เรียกชื่อ <b>คน สัตว์ สิ่งของ สถานที่</b> หรือความรู้สึกต่าง ๆ เช่น guru (ครู), kucing (แมว), sekolah (โรงเรียน)</p>
+      </div>
+      <div class="grid2">
+        <div class="card am">
+          <h3>🟢 Kata Nama Am</h3>
+          <p class="hint">คำนามทั่วไป — ไม่เจาะจงว่าเป็นสิ่งไหน</p>
+          <div class="chip-row">
+            <span class="chip">guru = ครู</span>
+            <span class="chip">murid = นักเรียน</span>
+            <span class="chip">kucing = แมว</span>
+            <span class="chip">sekolah = โรงเรียน</span>
+          </div>
+        </div>
+        <div class="card khas">
+          <h3>🟠 Kata Nama Khas</h3>
+          <p class="hint">คำนามเฉพาะ — ชื่อเจาะจง ขึ้นต้นด้วยตัวพิมพ์ใหญ่เสมอ</p>
+          <div class="chip-row">
+            <span class="chip">Ahmad</span>
+            <span class="chip">Siti</span>
+            <span class="chip">Malaysia</span>
+            <span class="chip">Yala</span>
+          </div>
+        </div>
+      </div>
+      <div class="ex-box">
+        <div class="ex">Saya pergi ke <u>bandar</u>.</div>
+        <div class="ex-th">ฉันไปในเมือง (bandar = ทั่วไป ไม่ระบุเมือง)</div>
+        <div class="ex">Saya pergi ke <u>Yala</u>.</div>
+        <div class="ex-th">ฉันไปยะลา (Yala = ชื่อเฉพาะเจาะจง)</div>
+      </div>
+      <div class="speech">
+        <svg class="cat-mini" viewBox="0 0 120 120"><circle cx="60" cy="66" r="38" fill="#F5B942"/><path d="M35 40 L45 15 L58 38 Z" fill="#F5B942"/><path d="M85 40 L75 15 L62 38 Z" fill="#F5B942"/><circle cx="42" cy="60" r="4" fill="#33265A"/><circle cx="78" cy="60" r="4" fill="#33265A"/><path d="M52 76 Q60 84 68 76" stroke="#33265A" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+        <p>จำง่าย ๆ นะ! ถ้าเป็น<b>ชื่อเฉพาะ</b> ต้องขึ้นต้นด้วย<b>ตัวอักษรพิมพ์ใหญ่</b>เสมอ เหมือนชื่อของเราเองเลย 😸</p>
+      </div>
+    </section>
+
+    <!-- PAGE 4 : CONTENT 2 -->
+    <section class="page" id="page-4">
+      <div class="stamp">4</div>
+      <span class="eyebrow">🗣️ ตอนที่ 2</span>
+      <h2>คำสรรพนาม (Kata Ganti Nama)</h2>
+      <p style="font-size:13.5px;">คำที่ใช้แทนคำนาม เพื่อไม่ต้องพูดชื่อซ้ำ ๆ</p>
+      <table class="pron-table">
+        <tr><th>คำ</th><th>ความหมาย</th></tr>
+        <tr><td class="pron-word">saya</td><td>ฉัน / ผม</td></tr>
+        <tr><td class="pron-word">kamu / awak</td><td>คุณ / เธอ</td></tr>
+        <tr><td class="pron-word">dia</td><td>เขา / เธอ</td></tr>
+        <tr><td class="pron-word">kami</td><td>พวกเรา (ไม่รวมผู้ฟัง)</td></tr>
+        <tr><td class="pron-word">kita</td><td>พวกเรา (รวมผู้ฟัง)</td></tr>
+        <tr><td class="pron-word">mereka</td><td>พวกเขา</td></tr>
+      </table>
+      <div class="kami-kita">
+        <div class="kk-box kami"><b>🙅 kami</b>พวกเรา แต่<b>ไม่รวม</b>คนที่เรากำลังพูดด้วย</div>
+        <div class="kk-box kita"><b>🙋 kita</b>พวกเรา และ<b>รวม</b>คนที่เรากำลังพูดด้วย</div>
+      </div>
+      <div class="speech">
+        <svg class="cat-mini" viewBox="0 0 120 120"><circle cx="60" cy="66" r="38" fill="#F5B942"/><path d="M35 40 L45 15 L58 38 Z" fill="#F5B942"/><path d="M85 40 L75 15 L62 38 Z" fill="#F5B942"/><circle cx="42" cy="60" r="4" fill="#33265A"/><circle cx="78" cy="60" r="4" fill="#33265A"/><path d="M52 76 Q60 84 68 76" stroke="#33265A" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+        <p><b>Kita pergi ke pasar</b> = พวกเราไปตลาด (ชวนเพื่อนไปด้วย) แต่ <b>Kami pergi ke pasar</b> = พวกเราไปตลาด (ไม่ได้ชวนคนฟังไปด้วย) 🛒</p>
+      </div>
+    </section>
+
+    <!-- PAGE 5 : ACTIVITY 1 -->
+    <section class="page" id="page-5">
+      <div class="stamp">5</div>
+      <span class="eyebrow">🎯 กิจกรรมที่ 1</span>
+      <h2>แยกคำนามให้ถูกประเภท</h2>
+      <div class="instructions">👉 อ่านคำศัพท์แต่ละคำ แล้วแตะเลือกว่าเป็น <b>Am (ทั่วไป)</b> หรือ <b>Khas (เฉพาะ)</b></div>
+      <div class="score-pill">⭐ คะแนน: <span id="score1">0</span>/6</div>
+      <div id="act1-list"></div>
+      <button class="reveal-btn" onclick="revealAll(1)">👀 ดูเฉลยทั้งหมด</button>
+      <div class="celebrate" id="celebrate1">🎉 เก่งมาก! ทำครบทุกข้อแล้ว ไปกิจกรรมต่อไปกันเลย!</div>
+    </section>
+
+    <!-- PAGE 6 : ACTIVITY 2 -->
+    <section class="page" id="page-6">
+      <div class="stamp">6</div>
+      <span class="eyebrow">✏️ กิจกรรมที่ 2</span>
+      <h2>เติมคำสรรพนามให้ถูกต้อง</h2>
+      <div class="instructions">👉 อ่านคำใบ้ภาษาไทย แล้วแตะเลือกคำสรรพนามที่เติมในช่องว่างให้ถูกต้อง</div>
+      <div class="score-pill">⭐ คะแนน: <span id="score2">0</span>/5</div>
+      <div id="act2-list"></div>
+      <button class="reveal-btn" onclick="revealAll(2)">👀 ดูเฉลยทั้งหมด</button>
+      <div class="celebrate" id="celebrate2">🏆 ยินดีด้วย! คุณผ่านผจญภัย Kata Nama ครบแล้ว เก่งมากเลย!</div>
+    </section>
+
+  </div>
+
+  <div class="nav-bar">
+    <button class="nav-btn" id="prevBtn" onclick="showPage(current-1)">◀ ย้อนกลับ</button>
+    <div class="dots" id="dots"></div>
+    <button class="nav-btn" id="nextBtn" onclick="showPage(current+1)">ถัดไป ▶</button>
+  </div>
+</div>
+
+<script>
+  const TOTAL = 6;
+  let current = 1;
+
+  // build dots
+  const dotsEl = document.getElementById('dots');
+  for(let i=1;i<=TOTAL;i++){
+    const d = document.createElement('div');
+    d.className = 'dot' + (i===1?' active':'');
+    d.id = 'dot-'+i;
+    dotsEl.appendChild(d);
+  }
+
+  function showPage(n){
+    if(n<1) n=1;
+    if(n>TOTAL) n=TOTAL;
+    current = n;
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById('page-'+n).classList.add('active');
+    document.querySelectorAll('.dot').forEach(d=>d.classList.remove('active'));
+    document.getElementById('dot-'+n).classList.add('active');
+    document.getElementById('progressFill').style.width = (n/TOTAL*100)+'%';
+    document.getElementById('prevBtn').disabled = (n===1);
+    document.getElementById('nextBtn').disabled = (n===TOTAL);
+    document.querySelector('.book').scrollTop = 0;
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+  showPage(1);
+
+  /* ---------------- ACTIVITY 1 ---------------- */
+  const act1Data = [
+    {word:'guru', th:'ครู', answer:'am'},
+    {word:'Ahmad', th:'ชื่อคน', answer:'khas'},
+    {word:'sekolah', th:'โรงเรียน', answer:'am'},
+    {word:'Malaysia', th:'ชื่อประเทศ', answer:'khas'},
+    {word:'kucing', th:'แมว', answer:'am'},
+    {word:'Yala', th:'จังหวัดยะลา', answer:'khas'}
+  ];
+  let act1Solved = new Set();
+  const act1List = document.getElementById('act1-list');
+  act1Data.forEach((item, idx)=>{
+    const row = document.createElement('div');
+    row.className = 'word-item';
+    row.innerHTML = `
+      <div class="w-top">
+        <div><div class="w-word">${item.word}</div><div class="w-th">${item.th}</div></div>
+      </div>
+      <div class="opt-row">
+        <button class="opt-btn" data-idx="${idx}" data-choice="am">Kata Nama Am</button>
+        <button class="opt-btn" data-idx="${idx}" data-choice="khas">Kata Nama Khas</button>
+      </div>
+      <div class="feedback-line" id="fb1-${idx}"></div>
+    `;
+    act1List.appendChild(row);
+  });
+  act1List.addEventListener('click', (e)=>{
+    if(!e.target.classList.contains('opt-btn')) return;
+    const idx = e.target.dataset.idx;
+    const choice = e.target.dataset.choice;
+    const item = act1Data[idx];
+    const row = e.target.closest('.word-item');
+    const fb = document.getElementById('fb1-'+idx);
+    row.querySelectorAll('.opt-btn').forEach(b=>b.classList.remove('correct','incorrect'));
+    if(choice === item.answer){
+      e.target.classList.add('correct');
+      fb.textContent = '✅ เก่งมาก ถูกต้องแล้ว!';
+      fb.className = 'feedback-line ok';
+      if(!act1Solved.has(idx)){
+        act1Solved.add(idx);
+        document.getElementById('score1').textContent = act1Solved.size;
+      }
+      if(act1Solved.size === act1Data.length){
+        document.getElementById('celebrate1').classList.add('show');
+      }
+    } else {
+      e.target.classList.add('incorrect');
+      fb.textContent = '❌ ยังไม่ถูกนะ ลองอีกครั้ง!';
+      fb.className = 'feedback-line bad';
+    }
+  });
+
+  /* ---------------- ACTIVITY 2 ---------------- */
+  const act2Data = [
+    {th:'ฉันเป็นนักเรียน', options:['saya','dia','kami','mereka'], answer:'saya'},
+    {th:'พวกเขาเล่นฟุตบอล', options:['saya','kamu','mereka','dia'], answer:'mereka'},
+    {th:'พวกเรา (รวมผู้ฟังด้วย) เรียนภาษามลายู', options:['kami','kita','dia','kamu'], answer:'kita'},
+    {th:'พวกเรา (ไม่รวมผู้ฟัง) ไปตลาด', options:['kita','kami','mereka','saya'], answer:'kami'},
+    {th:'เขา/เธอเป็นครู', options:['saya','dia','kamu','kita'], answer:'dia'}
+  ];
+  let act2Solved = new Set();
+  const act2List = document.getElementById('act2-list');
+  act2Data.forEach((item, idx)=>{
+    const row = document.createElement('div');
+    row.className = 'sentence-item';
+    row.innerHTML = `
+      <div class="s-my">___ <span style="color:var(--ink-soft); font-weight:400;">seorang / bermain / belajar / pergi ...</span></div>
+      <div class="s-th">💡 ${item.th}</div>
+      <div class="opt-grid">
+        ${item.options.map(op=>`<button class="opt-btn" data-idx="${idx}" data-choice="${op}">${op}</button>`).join('')}
+      </div>
+      <div class="feedback-line" id="fb2-${idx}"></div>
+    `;
+    act2List.appendChild(row);
+  });
+  act2List.addEventListener('click', (e)=>{
+    if(!e.target.classList.contains('opt-btn')) return;
+    const idx = e.target.dataset.idx;
+    const choice = e.target.dataset.choice;
+    const item = act2Data[idx];
+    const row = e.target.closest('.sentence-item');
+    const fb = document.getElementById('fb2-'+idx);
+    row.querySelectorAll('.opt-btn').forEach(b=>b.classList.remove('correct','incorrect'));
+    if(choice === item.answer){
+      e.target.classList.add('correct');
+      fb.textContent = '✅ ถูกต้อง! เก่งมากจ้า';
+      fb.className = 'feedback-line ok';
+      if(!act2Solved.has(idx)){
+        act2Solved.add(idx);
+        document.getElementById('score2').textContent = act2Solved.size;
+      }
+      if(act2Solved.size === act2Data.length){
+        document.getElementById('celebrate2').classList.add('show');
+      }
+    } else {
+      e.target.classList.add('incorrect');
+      fb.textContent = '❌ ยังไม่ถูก ลองดูคำใบ้อีกครั้งนะ';
+      fb.className = 'feedback-line bad';
+    }
+  });
+
+  /* ---------------- REVEAL ANSWERS ---------------- */
+  function revealAll(activityNum){
+    if(activityNum === 1){
+      act1Data.forEach((item, idx)=>{
+        const row = act1List.children[idx];
+        row.querySelectorAll('.opt-btn').forEach(b=>{
+          if(b.dataset.choice === item.answer) b.classList.add('reveal-correct');
+        });
+      });
+    } else {
+      act2Data.forEach((item, idx)=>{
+        const row = act2List.children[idx];
+        row.querySelectorAll('.opt-btn').forEach(b=>{
+          if(b.dataset.choice === item.answer) b.classList.add('reveal-correct');
+        });
+      });
+    }
+  }
+</script>
+</body>
+</html>
